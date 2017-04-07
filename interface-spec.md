@@ -98,3 +98,31 @@ JSON serialized object below
   }
 }
 ```
+
+# Internal
+
+## Connector --- Controller
+
+```
+@property {string} type - "data" or "control"
+@property {string} handle_id - hex transformed handle_id (16bytes)
+@property {object|binary} payload - when type is 'control', this is ctrl - redis format object.
+```
+
+## Controller --- redis
+
+* subscribed topic
+
+|name|topic|
+|---|---|
+|SignalingController|CONTROLLER_SIGNALING|
+|DataChannelController|CONTROLLER_DATACHANNEL|
+
+* message format
+
+```
+@property {string} type - "request" or "response"
+@property {string} target - "stream" or "room"
+@property {string} method - "start"|"stop"|"join"|"leave"|"user_join"|"user_leave"
+@property {*} body - arbitrary data
+```
