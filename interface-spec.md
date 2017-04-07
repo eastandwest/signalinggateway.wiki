@@ -28,7 +28,7 @@ start and stop media stream from Janus
 
 |method|message|parameter|
 |---|---|---|
-|start|SSG:stream/start,<src>|@param {string} src - source peer id|
+|start|SSG:stream/start,&lt;src&gt;|@param {string} src - source peer id|
 |stop|SSG:stream/stop|N/A|
 
 **response**
@@ -63,8 +63,8 @@ join and leave room (only mesh room is supported)
 
 |method|message|parameter|
 |---|---|---|
-|join|SSG:room/join,<roomName>|@param {string} roomName - room name|
-|leave|SSG:room/leave,<roomName>|@param {string} roomName - room name|
+|join|SSG:room/join,&lt;roomName&gt;|@param {string} roomName - room name|
+|leave|SSG:room/leave,&lt;roomName&gt;|@param {string} roomName - room name|
 
 **response**
 
