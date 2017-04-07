@@ -20,7 +20,7 @@ Binary encapsulation
 
 ### Control message
 
-* stream
+- stream
  - start and stop media stream from Janus
 
 **request**
