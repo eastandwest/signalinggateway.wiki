@@ -50,7 +50,7 @@ not implemented yet.
 
 ```
 @param {uint64} handle_id - 0
-@param {string} message - control message start with 'SSG:'
+@param {string} message - control message. In request, it is starting with 'SSG:'
 ```
 
 ### Control message
@@ -68,3 +68,33 @@ join and leave room (only mesh room is supported)
 
 **response**
 
+JSON serialized object below
+
+* user_join
+
+```json
+{
+  "type": "response",
+  "target": "room",
+  "method": "user_join",
+  "body": {
+    "src": "JOINED PEER ID",
+    "roomName": "ROOM NAME",
+    "ssg_peerid": "SSG PEER ID"
+  }
+}
+```
+
+* user_leave
+```json
+{
+  "type": "response",
+  "target": "room",
+  "method": "user_leave",
+  "body": {
+    "src": "LEFT PEER ID",
+    "roomName": "ROOM NAME",
+    "ssg_peerid": "SSG PEER ID"
+  }
+}
+```
