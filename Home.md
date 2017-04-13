@@ -1,4 +1,4 @@
 Welcome to the signalinggateway wiki!
 
-[[interface spec]]
-[[ProfileManager]]
+- [[interface spec]]
+- [[ProfileManager]]
