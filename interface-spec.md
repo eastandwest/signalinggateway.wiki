@@ -160,6 +160,6 @@ JSON serialized object shown below
 ```
 @property {string} type - "request" or "response" or "notify"
 @property {string} target - "stream" or "room" or "profile"
-@property {string} method - "start"|"stop"|"join"|"leave"|"user_join"|"user_leave|peerid_connect"
+@property {string} method - "start"|"stop"|"join"|"leave"|"user_join"|"user_leave|skyway_opened"
 @property {*} body - arbitrary data
 ```
