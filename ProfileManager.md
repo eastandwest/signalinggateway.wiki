@@ -36,7 +36,7 @@ response body
 
 ## sequence 
 
-1. load `profile.conf` on init stage. and subscribe `MANAGER_PROFILE`
+1. load `profile.conf` on init stage. and subscribe `MANAGER_PROFILE`. At the 1st time, Manager make uuid. Then set it to profile.yaml.
 2. when skyway connection established, skyway connector will emit `notify` message to above topic.
 3. on received above message, ProfileManager will store `peerid`
 4. when DataChannelController received `SSG:profile/get` message, it will emit `request profile` message to `MANAGER_PROFILE`
