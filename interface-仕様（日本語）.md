@@ -91,4 +91,14 @@ response
 
 基本的にはrequest & responseの形態となっており、ブラウザから渡された handle_id を付与してデータを返す形のメッセージ形式となる。ただし、
 
+0x00000000 は、以下に示す制御メッセージとして、0xffffffff は、接続中の全ブラウザに対してメッセージを送るhandle_idとして用いられる。
+
+* 制御メッセージ
+
+上述の通り、handle_id 0x00000000 を付与すると制御メッセージとして扱われる。現状サポートしているのは、skyway2 room apiへのjoin&leave
+
+**room join**
+
+0x00000000 + new Buffer('SSG:room/join,ROOM_NAME')
+
 
