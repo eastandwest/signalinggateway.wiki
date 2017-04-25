@@ -11,9 +11,9 @@ SSGのインタフェース仕様を定めたもの。SSGは、内部的にマ�
 * SSG Manager
   - SSGの全体情報を管理する。Webインタフェースを持つ
 
-これらのインタフェースをまとめたもの、外部インタフェースと内部インタフェース（redisを用い、内部連携する）の二つ
+これらのインタフェースをまとめたもの、なお、内部インタフェースにはRESTが用いられている。
 
-# 外部インタフェース
+# インタフェース定義
 
 ## browser interface
 
@@ -43,16 +43,19 @@ DataChannelを用い、 ``SSG:profile/get`` を送信する。
 
 response
 
-内部的に、Profile Managerよりデータを取得した後、接頭辞 SSG: を付与して、以下のJSON文字列が返される。
+``fetch('http://localhost:PORT_PROFILE_MANAGER/profile')`` した後、response(PROFILE_OBJECT)を以下のフォーマットに接頭辞 SSG: を付与して、
+以下のJSON serializeしたものが返される。
 
 ```
 {
   "type": "response",
   "target": "profile",
   "method": "get",
+  "status": 200,
   "body" : PROFILE_OBJECT
 }
 ```
+
 
 **ストリーム取得**
 
@@ -62,7 +65,17 @@ DataChannelを用い、 ``SSG:stream/start,MYPEERID`` を送信する。
 
 response
 
-なし
+``fetch('http://localhost:PORT_SIGNALING_CONTROLLER/stream?method=start')`` して実行。返信は、以下をserializeして接頭辞 SSG: を付与
+
+```
+{
+  "type": "response",
+  "target": "stream",
+  "method": "start",
+  "status": 200 
+}
+```
+
 
 **ストリーム停止**
 
@@ -72,8 +85,16 @@ DataChannelを用い、 ``SSG:stream/stop`` を送信する。
 
 response
 
-なし
+``fetch('http://localhost:PORT_SIGNALING_CONTROLLER/stream?method=stop')`` して実行。返信は、以下をserializeして接頭辞 SSG: を付与
 
+```
+{
+  "type": "response",
+  "target": "stream",
+  "method": "stop",
+  "status": 200 
+}
+```
 
 ## 3rd party interface
 
@@ -111,6 +132,7 @@ request
 
 response
 
+``fetch('http://localhost:PORT_SIGNALING_CONTROLLER/room?method=join')`` して実行。その結果に基づき、
 ``0x00000000``の後に、以下の　JSON文字列が返される
 
 ```
@@ -118,6 +140,7 @@ response
   "type": "response",
   "target": "room",
   "method": "user_join",
+  "status": 200,
   "body": {
     "src": "JOINED PEER ID",
     "roomName": "ROOM NAME",
@@ -136,6 +159,7 @@ request
 
 response
 
+``fetch('http://localhost:PORT_SIGNALING_CONTROLLER/room?method=leave')`` して実行。その結果に基づき、
 ``0x00000000``の後に、以下の　JSON文字列が返される
 
 ```
@@ -143,6 +167,7 @@ response
   "type": "response",
   "target": "room",
   "method": "user_leave",
+  "status": 200,
   "body": {
     "src": "LEFT PEER ID",
     "roomName": "ROOM NAME",
@@ -156,213 +181,10 @@ response
 http://:3000のREST IF。GETのみサポート
 
 GET
-/profile -> profile情報（json）
-/sessions -> session情報(json)
-/session/:id -> 特定IDのセッション情報
-
-# 内部インタフェース
-
-各マイクロサービス間は、redisによりメッセージングされる
-
-## channel name
-
-* Profile Manager : PROFILE_MANAGER
-* Signaling Controller : SIGNALING_CONTROLLER
-* Plugin Connector : PLUGIN_CONNECTOR
-* ExtInterface Connector : EXTINTERFACE_CONNECTOR
-* SSG Manager: SSG_MANAGER
-
-## redis フォーマット
-
-以下のJSON文字列となる
-
-
-```
-{
-  "src": "SRC_CHANNEL_NAME",
-  "dst": "DST_CHANNEL_NAME",
-  "type": "request or response",
-  "transaction_id" : "TRANSACTION ID",
-  "payload" : "PAYLOAD OBJECT"
-}
-```
-
-なお、redisの通信部は ssgbus オブジェクトとして抽象化され
-
-```
-const ssgbus = new SSGBUS("SRC_CHANNEL_ID")
-ssgbus.send(dstchannelid, data)
-  .then(payload => console.log(payload))
-```
-
-といった形で使われる
-
-## payload format
-
-* profile/get
-
-source: Plugin Connector or SSG Manager
-destination : Profile Manager
-
-request
-
-```
-{
-  "target": "profile",
-  "handle_id": handle_id,
-  "method": "get"
-}
-```
-
-response
-
-```
-{
-  "target": "profile",
-  "handle_id": handle_id,
-  "status": 200
-  "body": PROFILE_OBJECT
-}
-```
-
-* stream/start
-
-source: Plugin Connector
-destination : Signaling Controller
-
-request
-
-```
-{
-  "target": "stream",
-  "method": "start",
-  "peerid": "SRC_PEERID"
-}
-```
-
-response
-
-N/A
-
-* stream/stop
-
-source: Plugin Connector
-destination : Signaling Controller
-
-request
-
-```
-{
-  "target": "stream",
-  "method": "stop",
-  "peerid": "SRC_PEERID"
-}
-```
-
-response
-
-N/A
-
-* room/join
-
-source: ExtInterface Connector
-destination : Signaling Controller
-
-request
-
-```
-{
-  "target": "room",
-  "method": "join",
-  "name": "ROOM_NAME"
-}
-```
-
-response
-
-```
-{
-  "target": "room",
-  "status": 200
-  "body": USER_JOIN_RESPONSE_OBJECT
-}
-```
-
-room join response object
-
-* room/leave
-
-source: ExtInterface Connector
-destination : Signaling Controller
-
-request
-
-```
-{
-  "target": "room",
-  "method": "leave",
-  "name": "ROOM_NAME"
-}
-```
-
-response
-
-```
-{
-  "target": "room",
-  "status": 200
-  "body": USER_LEAVE_RESPONSE_OBJECT
-}
-```
-
-## sessions/get
-
-source: SSG Manager
-destination : Signaling Controller
-
-request
-
-```
-{
-  "target": "sessions",
-  "method": "get"
-}
-```
-
-response
-
-```
-{
-  "target": "sessions",
-  "status": 200
-  "body": SESSIONS_OBJECT
-}
-```
-
-## sessions/get/:id
-
-source: SSG Manager
-destination : Signaling Controller
-
-request
-
-```
-{
-  "target": "session",
-  "method": "get",
-  "id": "SESSION_ID"
-}
-```
-
-response
-
-```
-{
-  "target": "session",
-  "status": 200
-  "body": SESSION_OBJECT
-}
-```
-
-
+* /profile -> profile情報（json）
+  - ``fetch('http://localhost:PORT_PROFILE_MANAGER/profile')``
+* /sessions -> session情報(json)
+  - ``fetch('http://localhost:PORT_SIGNALING_CONTROLLER/sessions')``
+* /session/:id -> 特定IDのセッション情報
+  - ``fetch('http://localhost:PORT_SIGNALING_CONTROLLER/session/:id')``
 
