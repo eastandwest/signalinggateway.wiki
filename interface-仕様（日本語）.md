@@ -83,11 +83,15 @@ response
 
 ブラウザ -> 3rd party
 
+```
 [handle_id(uint64)]+[Binary Data]
+```
 
 3rd party -> ブラウザ
 
+```
 [handle_id(uint64)]+[Binary Data]
+```
 
 基本的にはrequest & responseの形態となっており、ブラウザから渡された handle_id を付与してデータを返す形のメッセージ形式となる。ただし、
 
@@ -99,6 +103,266 @@ response
 
 **room join**
 
+request
+
+```
 0x00000000 + new Buffer('SSG:room/join,ROOM_NAME')
+```
+
+response
+
+``0x00000000``の後に、以下の　JSON文字列が返される
+
+```
+{
+  "type": "response",
+  "target": "room",
+  "method": "user_join",
+  "body": {
+    "src": "JOINED PEER ID",
+    "roomName": "ROOM NAME",
+    "ssg_peerid": "SSG PEER ID"
+  }
+}
+```
+
+**room leave**
+
+request
+
+```
+0x00000000 + new Buffer('SSG:room/leave,ROOM_NAME')
+```
+
+response
+
+``0x00000000``の後に、以下の　JSON文字列が返される
+
+```
+{
+  "type": "response",
+  "target": "room",
+  "method": "user_leave",
+  "body": {
+    "src": "LEFT PEER ID",
+    "roomName": "ROOM NAME",
+    "ssg_peerid": "SSG PEER ID"
+  }
+}
+```
+
+## management interface
+
+http://:3000のREST IF。GETのみサポート
+
+GET
+/profile -> profile情報（json）
+/sessions -> session情報(json)
+/session/:id -> 特定IDのセッション情報
+
+# 内部インタフェース
+
+各マイクロサービス間は、redisによりメッセージングされる
+
+## channel name
+
+* Profile Manager : PROFILE_MANAGER
+* Signaling Controller : SIGNALING_CONTROLLER
+* Plugin Connector : PLUGIN_CONNECTOR
+* ExtInterface Connector : EXTINTERFACE_CONNECTOR
+* SSG Manager: SSG_MANAGER
+
+## redis フォーマット
+
+以下のJSON文字列となる
+
+
+```
+{
+  "src": "SRC_CHANNEL_NAME",
+  "dst": "DST_CHANNEL_NAME",
+  "type": "request or response",
+  "transaction_id" : "TRANSACTION ID",
+  "payload" : "PAYLOAD OBJECT"
+}
+```
+
+なお、redisの通信部は ssgbus オブジェクトとして抽象化され
+
+```
+const ssgbus = new SSGBUS("SRC_CHANNEL_ID")
+ssgbus.send(dstchannelid, data)
+  .then(payload => console.log(payload))
+```
+
+といった形で使われる
+
+## payload format
+
+* profile/get
+
+source: Plugin Connector or SSG Manager
+destination : Profile Manager
+
+request
+
+```
+{
+  "target": "profile",
+  "handle_id": handle_id,
+  "method": "get"
+}
+```
+
+response
+
+```
+{
+  "target": "profile",
+  "handle_id": handle_id,
+  "status": 200
+  "body": PROFILE_OBJECT
+}
+```
+
+* stream/start
+
+source: Plugin Connector
+destination : Signaling Controller
+
+request
+
+```
+{
+  "target": "stream",
+  "method": "start",
+  "peerid": "SRC_PEERID"
+}
+```
+
+response
+
+N/A
+
+* stream/stop
+
+source: Plugin Connector
+destination : Signaling Controller
+
+request
+
+```
+{
+  "target": "stream",
+  "method": "stop",
+  "peerid": "SRC_PEERID"
+}
+```
+
+response
+
+N/A
+
+* room/join
+
+source: ExtInterface Connector
+destination : Signaling Controller
+
+request
+
+```
+{
+  "target": "room",
+  "method": "join",
+  "name": "ROOM_NAME"
+}
+```
+
+response
+
+```
+{
+  "target": "room",
+  "status": 200
+  "body": USER_JOIN_RESPONSE_OBJECT
+}
+```
+
+room join response object
+
+* room/leave
+
+source: ExtInterface Connector
+destination : Signaling Controller
+
+request
+
+```
+{
+  "target": "room",
+  "method": "leave",
+  "name": "ROOM_NAME"
+}
+```
+
+response
+
+```
+{
+  "target": "room",
+  "status": 200
+  "body": USER_LEAVE_RESPONSE_OBJECT
+}
+```
+
+## sessions/get
+
+source: SSG Manager
+destination : Signaling Controller
+
+request
+
+```
+{
+  "target": "sessions",
+  "method": "get"
+}
+```
+
+response
+
+```
+{
+  "target": "sessions",
+  "status": 200
+  "body": SESSIONS_OBJECT
+}
+```
+
+## sessions/get/:id
+
+source: SSG Manager
+destination : Signaling Controller
+
+request
+
+```
+{
+  "target": "session",
+  "method": "get",
+  "id": "SESSION_ID"
+}
+```
+
+response
+
+```
+{
+  "target": "session",
+  "status": 200
+  "body": SESSION_OBJECT
+}
+```
+
 
 
