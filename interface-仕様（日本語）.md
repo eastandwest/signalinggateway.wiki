@@ -43,8 +43,7 @@ DataChannelを用い、 ``SSG:profile/get`` を送信する。
 
 response
 
-``fetch('http://localhost:PORT_PROFILE_MANAGER/profile')`` した後、response(PROFILE_OBJECT)を以下のフォーマットに接頭辞 SSG: を付与して、
-以下のJSON serializeしたものが返される。
+接頭辞 SSG: を付与して、以下のJSON serializeしたものが返される。
 
 ```
 {
@@ -65,7 +64,7 @@ DataChannelを用い、 ``SSG:stream/start,MYPEERID`` を送信する。
 
 response
 
-``fetch('http://localhost:PORT_SIGNALING_CONTROLLER/stream?method=start')`` して実行。返信は、以下をserializeして接頭辞 SSG: を付与
+返信は、以下をserializeして接頭辞 SSG: を付与
 
 ```
 {
@@ -85,7 +84,7 @@ DataChannelを用い、 ``SSG:stream/stop`` を送信する。
 
 response
 
-``fetch('http://localhost:PORT_SIGNALING_CONTROLLER/stream?method=stop')`` して実行。返信は、以下をserializeして接頭辞 SSG: を付与
+返信は、以下をserializeして接頭辞 SSG: を付与
 
 ```
 {
@@ -132,20 +131,15 @@ request
 
 response
 
-``fetch('http://localhost:PORT_SIGNALING_CONTROLLER/room?method=join')`` して実行。その結果に基づき、
 ``0x00000000``の後に、以下の　JSON文字列が返される
 
 ```
 {
   "type": "response",
   "target": "room",
-  "method": "user_join",
-  "status": 200,
-  "body": {
-    "src": "JOINED PEER ID",
-    "roomName": "ROOM NAME",
-    "ssg_peerid": "SSG PEER ID"
-  }
+  "method": "join",
+  "name" : "ROOM_NAME",
+  "status": 200
 }
 ```
 
@@ -159,20 +153,15 @@ request
 
 response
 
-``fetch('http://localhost:PORT_SIGNALING_CONTROLLER/room?method=leave')`` して実行。その結果に基づき、
 ``0x00000000``の後に、以下の　JSON文字列が返される
 
 ```
 {
   "type": "response",
   "target": "room",
-  "method": "user_leave",
-  "status": 200,
-  "body": {
-    "src": "LEFT PEER ID",
-    "roomName": "ROOM NAME",
-    "ssg_peerid": "SSG PEER ID"
-  }
+  "method": "leave",
+  "name" : "ROOM_NAME",
+  "status": 200
 }
 ```
 
@@ -188,3 +177,14 @@ GET
 * /session/:id -> 特定IDのセッション情報
   - ``fetch('http://localhost:PORT_SIGNALING_CONTROLLER/session/:id')``
 
+## 内部REST仕様
+
+* profile manager
+  - /profile?handle_id=HANDLE_ID
+
+* signaling controller
+  - /ssg_peerid
+  - /stream/:handle_id?method=start|stop&src=PEERID
+  - /room/:name?method=join|leave
+  - /connections
+  - /connections/:id
